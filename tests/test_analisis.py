@@ -263,3 +263,10 @@ def test_peringkat_mengabaikan_nilai_tak_hingga(apbd_mini, penduduk_mini):
     urut = analisis.peringkat(lebar, "belanja_per_kapita")
     assert urut["kode_bps"].tolist() == ["11"]
     assert analisis.peringkat_provinsi(lebar, "belanja_per_kapita", "12") == (None, 1)
+
+
+def test_sankey_basis_salah_memberi_pesan_jelas(apbd_mini):
+    with pytest.raises(ValueError, match="basis"):
+        analisis.aliran_sankey(apbd_mini, "11", 2024, basis="perkiraan")
+    # kode provinsi yang tidak ada tetap mengembalikan diagram kosong, bukan error
+    assert analisis.aliran_sankey(apbd_mini, "99", 2024)["label"] == []
