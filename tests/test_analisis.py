@@ -216,7 +216,10 @@ def test_tabel_lebar_tanpa_baris_pendapatan_tidak_error(apbd_mini, penduduk_mini
     hanya_belanja = apbd_mini[apbd_mini["akun"] != "Pendapatan Daerah"]
     lebar = analisis.tabel_lebar(hanya_belanja, penduduk_mini)
     assert "serapan_belanja" in lebar
-    assert "capaian_pendapatan" not in lebar
+    # Kolomnya tetap ada tapi kosong, supaya peta/peringkat yang memilih metrik ini tidak KeyError.
+    assert lebar["capaian_pendapatan"].isna().all()
+    assert analisis.peringkat(lebar, "capaian_pendapatan").empty
+    assert analisis.peringkat_provinsi(lebar, "capaian_pendapatan", "11") == (None, 0)
 
 
 def test_sankey_rincian_ganda_jadi_satu_tautan(apbd_mini):
