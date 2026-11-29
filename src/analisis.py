@@ -117,10 +117,16 @@ def tambah_rasio(lebar: pd.DataFrame) -> pd.DataFrame:
     df["porsi_barang"] = bagi("belanja_barang", "belanja", 100)
     df["porsi_lainnya"] = bagi("belanja_lainnya", "belanja", 100)
     # Tiap pasangan dicek sendiri: data yang hanya punya baris belanja (tanpa pendapatan) tidak boleh KeyError.
+    # Kolom rasionya tetap dibuat (kosong) supaya metrik di METRIK selalu ada: peta dan peringkat
+    # memilih kolom menurut nama dan dulu KeyError kalau salah satu pasangan tidak ada di data.
     if {"realisasi_belanja", "anggaran_belanja"} <= set(df.columns):
         df["serapan_belanja"] = bagi("realisasi_belanja", "anggaran_belanja", 100)
+    else:
+        df["serapan_belanja"] = float("nan")
     if {"realisasi_pendapatan", "anggaran_pendapatan"} <= set(df.columns):
         df["capaian_pendapatan"] = bagi("realisasi_pendapatan", "anggaran_pendapatan", 100)
+    else:
+        df["capaian_pendapatan"] = float("nan")
     df["surplus"] = df["pendapatan"] - df["belanja"]
     return df
 
