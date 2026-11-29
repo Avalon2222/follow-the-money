@@ -197,6 +197,9 @@ def aliran_sankey(apbd: pd.DataFrame, kode_bps: str, tahun: int, basis: str = "r
 
     Mengembalikan dict {"label": [...], "sumber": [...], "tujuan": [...], "nilai": [...]}.
     """
+    # Samakan dengan tabel_lebar: basis salah diberi pesan jelas, bukan KeyError kolom.
+    if basis not in ("realisasi", "anggaran"):
+        raise ValueError("basis harus 'realisasi' atau 'anggaran'")
     df = apbd[(apbd["kode_bps"] == kode_bps) & (apbd["tahun"] == tahun)]
     # Dijumlahkan seperti pivot di tabel_lebar; dict(zip()) diam-diam hanya menyimpan baris terakhir.
     nilai = df.groupby("akun")[basis].sum(min_count=1).to_dict()
