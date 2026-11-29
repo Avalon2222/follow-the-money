@@ -12,12 +12,23 @@ AKAR = Path(__file__).resolve().parents[1]
 FOLDER_DATA = AKAR / "data"
 
 
+def _rapikan_kode(kode: pd.Series) -> pd.Series:
+    """Kode BPS jadi teks rapi: " 11" -> "11", dan "11.0" (ekspor spreadsheet) -> "11".
+
+    Tanpa ini provinsi itu tidak cocok dengan skema pulau, GeoJSON, maupun tabel penduduk,
+    sama seperti yang sudah ditangani muat_geojson.
+    """
+    teks = kode.astype("object").where(kode.notna(), "").astype(str).str.strip()
+    desimal = teks.str.fullmatch(r"\d+\.0+")
+    return teks.where(~desimal.fillna(False), teks.str.split(".").str[0])
+
+
 def muat_apbd(path: Path | None = None) -> pd.DataFrame:
     """Tabel rapi APBD: satu baris per (provinsi, tahun, akun)."""
     path = path or FOLDER_DATA / "apbd_provinsi.csv"
     df = pd.read_csv(path, dtype={"kode_bps": str, "induk": str})
-    # Sama seperti muat_penduduk: kode " 11" harus tetap cocok dengan skema pulau dan GeoJSON.
-    df["kode_bps"] = df["kode_bps"].str.strip()
+    # Sama seperti muat_penduduk: kode " 11" atau "11.0" harus tetap cocok dengan skema pulau dan GeoJSON.
+    df["kode_bps"] = _rapikan_kode(df["kode_bps"])
     # Nama provinsi berspasi ("Aceh ") membuat satu provinsi terpecah dua baris di tabel lebar;
     # nama yang kosong diisi dari skema supaya barisnya tidak dibuang pivot.
     provinsi = df["provinsi"].astype("object").where(df["provinsi"].notna(), "")
@@ -56,7 +67,7 @@ def muat_penduduk(path: Path | None = None) -> pd.DataFrame:
     # Penduduk negatif juga mustahil; kalau lolos, belanja per kapita ikut negatif.
     penduduk = penduduk.where((penduduk.abs() != float("inf")) & (penduduk >= 0))
     df["penduduk_2025"] = penduduk.astype("int64") if penduduk.notna().all() else penduduk
-    df["kode_bps"] = df["kode_bps"].str.strip()
+    df["kode_bps"] = _rapikan_kode(df["kode_bps"])
     return df
 
 
