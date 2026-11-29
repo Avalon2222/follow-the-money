@@ -255,3 +255,11 @@ def test_tabel_lebar_provinsi_kosong_tidak_hilang(apbd_mini, penduduk_mini):
     lebar = analisis.tabel_lebar(rusak, penduduk_mini)
     assert sorted(lebar["kode_bps"]) == ["11", "12"]
     assert lebar.loc[lebar["kode_bps"] == "12", "provinsi"].iloc[0] == "Sumatera Utara"
+
+
+def test_peringkat_mengabaikan_nilai_tak_hingga(apbd_mini, penduduk_mini):
+    lebar = analisis.tabel_lebar(apbd_mini, penduduk_mini)
+    lebar.loc[lebar["kode_bps"] == "12", "belanja_per_kapita"] = float("inf")
+    urut = analisis.peringkat(lebar, "belanja_per_kapita")
+    assert urut["kode_bps"].tolist() == ["11"]
+    assert analisis.peringkat_provinsi(lebar, "belanja_per_kapita", "12") == (None, 1)
