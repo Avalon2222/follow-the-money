@@ -211,3 +211,22 @@ def test_kode_geojson_teks_desimal_jadi_kode_bulat(tmp_path):
     path.write_text(json.dumps({"type": "FeatureCollection", "features": fitur}), encoding="utf-8")
     g = muat_data.muat_geojson(path)
     assert [f["properties"]["kode_bps"] for f in g["features"]] == ["11", "12", "13"]
+
+
+def test_kode_bps_teks_desimal_jadi_kode_bulat(tmp_path):
+    path = tmp_path / "apbd.csv"
+    path.write_text(
+        "kode_bps,provinsi,tahun,akun,induk,tingkat,anggaran,realisasi\n"
+        "11.0,Aceh,2024,Belanja Daerah,,1,10,8\n"
+        " 12.00 ,Sumut,2024,Belanja Daerah,,1,10,8\n"
+        "13,Sumbar,2024,Belanja Daerah,,1,10,8\n",
+        encoding="utf-8",
+    )
+    df = muat_data.muat_apbd(path)
+    assert df["kode_bps"].tolist() == ["11", "12", "13"]
+    assert df["pulau"].tolist() == ["Sumatera"] * 3
+
+    path_pend = tmp_path / "penduduk.csv"
+    path_pend.write_text("kode_bps,provinsi,luas_km2,penduduk_2025\n11.0,Aceh,1,100\n12,Sumut,1,200\n", encoding="utf-8")
+    pend = muat_data.muat_penduduk(path_pend)
+    assert pend["kode_bps"].tolist() == ["11", "12"]
