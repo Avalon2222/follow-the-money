@@ -168,6 +168,11 @@ with tab_profil:
               peringkat_dari("kemandirian"), delta_color="off")
     c5.metric("Penduduk (jiwa)", f"{angka_id(baris['penduduk'] / 1e6, 2)} juta", f"{baris['pulau']}", delta_color="off")
 
+    mirip = analisis.provinsi_mirip(th, kode, 3)
+    if not mirip.empty:
+        st.caption("Profil fiskal paling mirip (belanja per penduduk, kemandirian, porsi modal & pegawai): "
+                   + ", ".join(mirip["provinsi"]) + ".")
+
     st.subheader(f"Aliran uang {prov} {tahun} ({basis})")
     s = analisis.aliran_sankey(apbd, kode, tahun, basis=basis)
     if s["nilai"]:

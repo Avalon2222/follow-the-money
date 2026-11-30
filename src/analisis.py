@@ -296,3 +296,28 @@ def bandingkan_dua(lebar_tahun: pd.DataFrame, kode_a: str, kode_b: str, metrik: 
         lebih = (baris[kode_a]["provinsi"] if a > b else baris[kode_b]["provinsi"] if b > a else "Sama") if sah else "-"
         hasil.append({"metrik": m, "nama": METRIK[m].nama, "satuan": METRIK[m].satuan, "a": a, "b": b, "lebih_besar": lebih})
     return pd.DataFrame(hasil)
+
+
+METRIK_KEMIRIPAN = ["belanja_per_kapita", "kemandirian", "porsi_modal", "porsi_pegawai"]
+
+
+def provinsi_mirip(lebar_tahun: pd.DataFrame, kode_bps: str, n: int = 3, metrik: list[str] | None = None) -> pd.DataFrame:
+    """Provinsi dengan profil fiskal paling mirip: jarak Euclid pada metrik yang dibakukan (z-score).
+
+    Provinsi yang salah satu metriknya kosong/inf dilewati. Kode yang tidak ada atau tanpa nilai lengkap
+    menghasilkan tabel kosong. Kolom ``jarak``: makin kecil makin mirip.
+    """
+    metrik = METRIK_KEMIRIPAN if metrik is None else metrik
+    nilai = lebar_tahun[metrik].apply(pd.to_numeric, errors="coerce").replace([float("inf"), float("-inf")], float("nan"))
+    lengkap = lebar_tahun[nilai.notna().all(axis=1)]
+    nilai = nilai.loc[lengkap.index]
+    kolom = ["kode_bps", "provinsi", "jarak", *metrik]
+    if kode_bps not in set(lengkap["kode_bps"]) or len(lengkap) < 2:
+        return pd.DataFrame(columns=kolom)
+    std = nilai.std(ddof=0).replace(0, 1)
+    z = (nilai - nilai.mean()) / std
+    pusat = z[lengkap["kode_bps"] == kode_bps].iloc[0]
+    jarak = ((z - pusat) ** 2).sum(axis=1) ** 0.5
+    hasil = lengkap.assign(jarak=jarak)[lengkap["kode_bps"] != kode_bps]
+    hasil = hasil.sort_values(["jarak", "provinsi"], kind="mergesort")
+    return hasil.head(max(n, 0))[kolom].reset_index(drop=True)
