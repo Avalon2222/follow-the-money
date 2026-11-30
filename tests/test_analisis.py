@@ -290,3 +290,22 @@ def test_bandingkan_dua_menolak_kode_atau_metrik_aneh(apbd_mini, penduduk_mini):
     with pytest.raises(ValueError, match="Metrik tidak dikenal"):
         analisis.bandingkan_dua(lebar, "11", "12", ["gaji_bupati"])
     assert len(analisis.bandingkan_dua(lebar, "11", "12")) == len(analisis.METRIK)
+
+
+def test_provinsi_mirip_memilih_yang_terdekat():
+    th = pd.DataFrame({
+        "kode_bps": ["1", "2", "3", "4"],
+        "provinsi": ["P", "Q", "R", "S"],
+        "belanja_per_kapita": [5.0, 5.1, 9.0, float("inf")],
+        "kemandirian": [30.0, 31.0, 80.0, 30.0],
+    })
+    hasil = analisis.provinsi_mirip(th, "1", n=5, metrik=["belanja_per_kapita", "kemandirian"])
+    assert list(hasil["provinsi"]) == ["Q", "R"]  # S dilewati karena inf
+    assert hasil["jarak"].is_monotonic_increasing
+
+
+def test_provinsi_mirip_kode_tidak_ada_atau_n_negatif(apbd_mini, penduduk_mini):
+    lebar = analisis.tabel_lebar(apbd_mini, penduduk_mini)
+    assert analisis.provinsi_mirip(lebar, "99").empty
+    th = pd.DataFrame({"kode_bps": ["1", "2"], "provinsi": ["P", "Q"], "x": [1.0, 2.0]})
+    assert analisis.provinsi_mirip(th, "1", n=-1, metrik=["x"]).empty
