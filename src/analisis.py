@@ -321,3 +321,19 @@ def provinsi_mirip(lebar_tahun: pd.DataFrame, kode_bps: str, n: int = 3, metrik:
     hasil = lengkap.assign(jarak=jarak)[lengkap["kode_bps"] != kode_bps]
     hasil = hasil.sort_values(["jarak", "provinsi"], kind="mergesort")
     return hasil.head(max(n, 0))[kolom].reset_index(drop=True)
+
+
+def surplus_defisit(lebar_tahun: pd.DataFrame) -> pd.DataFrame:
+    """Selisih pendapatan - belanja per provinsi beserta persennya terhadap pendapatan dan statusnya.
+
+    Status "Surplus" (> 0), "Defisit" (< 0), atau "Seimbang"; persen kosong bila pendapatan 0.
+    Urut dari surplus terbesar ke defisit terdalam.
+    """
+    pendapatan = pd.to_numeric(lebar_tahun["pendapatan"], errors="coerce")
+    selisih = pendapatan - pd.to_numeric(lebar_tahun["belanja"], errors="coerce")
+    hasil = lebar_tahun[["kode_bps", "provinsi"]].assign(
+        surplus=selisih,
+        persen=(selisih / pendapatan.where(pendapatan != 0) * 100).astype(float),
+    ).dropna(subset=["surplus"])
+    hasil["status"] = hasil["surplus"].map(lambda v: "Surplus" if v > 0 else "Defisit" if v < 0 else "Seimbang")
+    return hasil.sort_values(["surplus", "provinsi"], ascending=[False, True], kind="mergesort").reset_index(drop=True)

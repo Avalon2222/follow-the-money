@@ -358,6 +358,18 @@ with tab_tren:
         st.caption("Lonjakan atau penurunan tajam pada provinsi di Papua tahun 2023 mencerminkan pemekaran wilayah, "
                    "bukan perubahan kebijakan fiskal.")
 
+    st.subheader(f"Siapa surplus, siapa defisit? ({tahun})")
+    sd = analisis.surplus_defisit(th)
+    if not sd.empty:
+        jumlah_defisit = int((sd["status"] == "Defisit").sum())
+        st.caption(f"{jumlah_defisit} dari {len(sd)} provinsi membelanjakan lebih banyak daripada pendapatannya "
+                   "(biasanya ditutup SiLPA tahun lalu atau pinjaman).")
+        fig = px.bar(sd.iloc[::-1], x="persen", y="provinsi", orientation="h", color="status",
+                     color_discrete_map={"Surplus": "#2a9d8f", "Defisit": "#e76f51", "Seimbang": "#888"},
+                     hover_data={"surplus": ":,.0f", "persen": ":.1f", "status": False})
+        fig.update_layout(xaxis_title="Surplus/defisit (% pendapatan)", yaxis_title="", legend_title="")
+        st.plotly_chart(grafik_rapi(fig, 760), width="stretch")
+
     st.subheader("Potret nasional per jenis belanja")
     nas = lebar.groupby("tahun", as_index=False)[["belanja_pegawai", "belanja_barang", "belanja_modal", "belanja_lainnya"]].sum()
     nas = nas.melt(id_vars="tahun", var_name="jenis", value_name="nilai")
