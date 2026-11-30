@@ -309,3 +309,16 @@ def test_provinsi_mirip_kode_tidak_ada_atau_n_negatif(apbd_mini, penduduk_mini):
     assert analisis.provinsi_mirip(lebar, "99").empty
     th = pd.DataFrame({"kode_bps": ["1", "2"], "provinsi": ["P", "Q"], "x": [1.0, 2.0]})
     assert analisis.provinsi_mirip(th, "1", n=-1, metrik=["x"]).empty
+
+
+def test_surplus_defisit_status_dan_persen():
+    th = pd.DataFrame({
+        "kode_bps": ["1", "2", "3", "4"], "provinsi": ["P", "Q", "R", "S"],
+        "pendapatan": [100.0, 50.0, 0.0, None], "belanja": [80.0, 60.0, 0.0, 10.0],
+    })
+    hasil = analisis.surplus_defisit(th)
+    assert list(hasil["provinsi"]) == ["P", "R", "Q"]  # S tanpa pendapatan dilewati
+    assert list(hasil["status"]) == ["Surplus", "Seimbang", "Defisit"]
+    assert hasil.loc[0, "persen"] == pytest.approx(20.0)
+    assert hasil.loc[2, "persen"] == pytest.approx(-20.0)
+    assert math.isnan(hasil.loc[1, "persen"])
