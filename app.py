@@ -266,6 +266,27 @@ with tab_banding:
     st.caption("Ukuran lingkaran = jumlah penduduk. Kanan atas: kaya dan mandiri. Kanan bawah: belanja per orang "
                "tinggi tetapi hampir seluruhnya dari pusat. Kiri bawah: belanja per orang kecil dan bergantung pada pusat.")
 
+    st.subheader("Head-to-head dua provinsi")
+    urut_prov = th.sort_values("provinsi")
+    nama_ke_kode = dict(zip(urut_prov["provinsi"], urut_prov["kode_bps"]))
+    daftar_prov = list(nama_ke_kode)
+    hh1, hh2 = st.columns(2)
+    prov_a = hh1.selectbox("Provinsi A", daftar_prov, index=daftar_prov.index("DKI Jakarta") if "DKI Jakarta" in daftar_prov else 0)
+    prov_b = hh2.selectbox("Provinsi B", daftar_prov, index=daftar_prov.index("Papua") if "Papua" in daftar_prov else min(1, len(daftar_prov) - 1))
+    if prov_a == prov_b:
+        st.info("Pilih dua provinsi yang berbeda.")
+    else:
+        hh = analisis.bandingkan_dua(th, nama_ke_kode[prov_a], nama_ke_kode[prov_b])
+        st.dataframe(
+            pd.DataFrame({
+                "Indikator": hh["nama"],
+                prov_a: [peta.format_nilai(v, s) for v, s in zip(hh["a"], hh["satuan"])],
+                prov_b: [peta.format_nilai(v, s) for v, s in zip(hh["b"], hh["satuan"])],
+                "Lebih besar": hh["lebih_besar"],
+            }),
+            hide_index=True, width="stretch",
+        )
+
     st.subheader("Komposisi belanja setiap provinsi")
     urutkan = st.selectbox("Sort by share", ["Modal", "Pegawai", "Barang & Jasa"], index=0)
     komposisi = analisis.komposisi_belanja(th)

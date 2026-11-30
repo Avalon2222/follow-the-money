@@ -271,3 +271,28 @@ def agregat_pulau(lebar_tahun: pd.DataFrame) -> pd.DataFrame:
     for k in ["belanja", "pendapatan", "tkdd"]:
         hasil[f"{k}_per_kapita"] = (hasil["pulau"].map(berpenduduk[k]) / penduduk).astype(float)
     return hasil
+
+
+def bandingkan_dua(lebar_tahun: pd.DataFrame, kode_a: str, kode_b: str, metrik: list[str] | None = None) -> pd.DataFrame:
+    """Tabel head-to-head dua provinsi: satu baris per metrik dengan nilai A, nilai B, dan siapa yang lebih besar.
+
+    Kode provinsi yang tidak ada di tahun itu ditolak dengan pesan jelas; nilai kosong/inf tidak punya pemenang.
+    """
+    metrik = list(METRIK) if metrik is None else metrik
+    tak_dikenal = [m for m in metrik if m not in METRIK]
+    if tak_dikenal:
+        raise ValueError(f"Metrik tidak dikenal: {', '.join(tak_dikenal)}")
+    baris = {}
+    for kode in (kode_a, kode_b):
+        cocok = lebar_tahun[lebar_tahun["kode_bps"] == kode]
+        if cocok.empty:
+            raise ValueError(f"Provinsi dengan kode {kode!r} tidak ada di data tahun ini")
+        baris[kode] = cocok.iloc[0]
+    hasil = []
+    for m in metrik:
+        a = pd.to_numeric(pd.Series([baris[kode_a].get(m)]), errors="coerce").iloc[0]
+        b = pd.to_numeric(pd.Series([baris[kode_b].get(m)]), errors="coerce").iloc[0]
+        sah = pd.notna(a) and pd.notna(b) and abs(a) != float("inf") and abs(b) != float("inf")
+        lebih = (baris[kode_a]["provinsi"] if a > b else baris[kode_b]["provinsi"] if b > a else "Sama") if sah else "-"
+        hasil.append({"metrik": m, "nama": METRIK[m].nama, "satuan": METRIK[m].satuan, "a": a, "b": b, "lebih_besar": lebih})
+    return pd.DataFrame(hasil)

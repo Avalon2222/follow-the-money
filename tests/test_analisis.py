@@ -270,3 +270,23 @@ def test_sankey_basis_salah_memberi_pesan_jelas(apbd_mini):
         analisis.aliran_sankey(apbd_mini, "11", 2024, basis="perkiraan")
     # kode provinsi yang tidak ada tetap mengembalikan diagram kosong, bukan error
     assert analisis.aliran_sankey(apbd_mini, "99", 2024)["label"] == []
+
+
+def test_bandingkan_dua_menentukan_yang_lebih_besar(apbd_mini, penduduk_mini):
+    lebar = analisis.tabel_lebar(apbd_mini, penduduk_mini)
+    hasil = analisis.bandingkan_dua(lebar, "11", "12", ["pendapatan", "porsi_modal", "belanja_per_kapita"])
+    per = hasil.set_index("metrik")
+    assert per.loc["pendapatan", "a"] == 100 and per.loc["pendapatan", "b"] == 50
+    assert per.loc["pendapatan", "lebih_besar"] == "A"
+    assert per.loc["porsi_modal", "lebih_besar"] == "B"  # 20% vs 100%
+    # penduduk B = 0 -> per kapita kosong, tidak ada pemenang
+    assert per.loc["belanja_per_kapita", "lebih_besar"] == "-"
+
+
+def test_bandingkan_dua_menolak_kode_atau_metrik_aneh(apbd_mini, penduduk_mini):
+    lebar = analisis.tabel_lebar(apbd_mini, penduduk_mini)
+    with pytest.raises(ValueError, match="kode '99'"):
+        analisis.bandingkan_dua(lebar, "11", "99")
+    with pytest.raises(ValueError, match="Metrik tidak dikenal"):
+        analisis.bandingkan_dua(lebar, "11", "12", ["gaji_bupati"])
+    assert len(analisis.bandingkan_dua(lebar, "11", "12")) == len(analisis.METRIK)
