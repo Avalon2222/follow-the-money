@@ -118,7 +118,7 @@ with tab_peta:
         )
         fig.update_traces(hovertemplate="%{y}<br>Peringkat %{customdata[0]}<br>%{x:,.0f}<extra></extra>")
         fig.update_layout(yaxis_title="", xaxis_title=m.nama)
-        st.plotly_chart(grafik_rapi(fig, 760), use_container_width=True)
+        st.plotly_chart(grafik_rapi(fig, 760), width="stretch")
 
     teratas, terbawah = urut.iloc[0], urut.iloc[-1]
     median = th[pilihan].median()
@@ -187,7 +187,7 @@ with tab_profil:
                       hovertemplate="%{source.label} → %{target.label}<br>%{customdata}<extra></extra>",
                       color="rgba(150,150,150,0.35)"),
         ))
-        st.plotly_chart(grafik_rapi(sankey, 520), use_container_width=True)
+        st.plotly_chart(grafik_rapi(sankey, 520), width="stretch")
         st.caption("Kiri: dari mana uang datang. Tengah: kas daerah. Kanan: untuk apa uang dipakai. "
                    "Lebar pita sebanding dengan jumlah rupiah.")
     else:
@@ -201,7 +201,7 @@ with tab_profil:
         fig = px.bar(panjang, x="akun", y="nilai", color="basis", barmode="group",
                      color_discrete_map={"anggaran": "#bbbbbb", "realisasi": "#d95f02"})
         fig.update_layout(xaxis_title="", yaxis_title="Rupiah")
-        st.plotly_chart(grafik_rapi(fig, 380), use_container_width=True)
+        st.plotly_chart(grafik_rapi(fig, 380), width="stretch")
     with kanan:
         st.subheader("Komposisi belanja vs rata-rata nasional")
         banding = pd.DataFrame({
@@ -215,7 +215,7 @@ with tab_profil:
         fig = px.bar(banding, x="jenis", y="porsi", color="wilayah", barmode="group",
                      color_discrete_map={prov: "#1b9e77", "Nasional": "#bbbbbb"})
         fig.update_layout(xaxis_title="", yaxis_title="% dari total belanja")
-        st.plotly_chart(grafik_rapi(fig, 380), use_container_width=True)
+        st.plotly_chart(grafik_rapi(fig, 380), width="stretch")
 
     if len(semua_tahun) > 1:
         st.subheader(f"Perjalanan {prov} {semua_tahun['tahun'].min()}–{semua_tahun['tahun'].max()}")
@@ -225,7 +225,7 @@ with tab_profil:
         tren["indikator"] = tren["indikator"].map(nama_ind)
         fig = px.line(tren, x="tahun", y="nilai", color="indikator", markers=True)
         fig.update_layout(xaxis=dict(tickmode="array", tickvals=TAHUN_TERSEDIA), yaxis_title="Rupiah", xaxis_title="")
-        st.plotly_chart(grafik_rapi(fig, 340), use_container_width=True)
+        st.plotly_chart(grafik_rapi(fig, 340), width="stretch")
 
     if mode_belajar:
         with st.expander("🎓 Struktur APBD dalam satu halaman"):
@@ -262,7 +262,7 @@ with tab_banding:
                   annotation_text=f"Nasional {persen(nasional['kemandirian'])}", annotation_position="top left")
     fig.add_vline(x=nasional["belanja_per_kapita"], line_dash="dot", line_color="#888",
                   annotation_text=f"Nasional {rupiah(nasional['belanja_per_kapita'], 2)}", annotation_position="top right")
-    st.plotly_chart(grafik_rapi(fig, 520), use_container_width=True)
+    st.plotly_chart(grafik_rapi(fig, 520), width="stretch")
     st.caption("Ukuran lingkaran = jumlah penduduk. Kanan atas: kaya dan mandiri. Kanan bawah: belanja per orang "
                "tinggi tetapi hampir seluruhnya dari pusat. Kiri bawah: belanja per orang kecil dan bergantung pada pusat.")
 
@@ -275,7 +275,7 @@ with tab_banding:
                  category_orders={"provinsi": urutan, "jenis": list(WARNA_BELANJA)},
                  color_discrete_map=WARNA_BELANJA)
     fig.update_layout(xaxis_title="% dari total belanja", yaxis_title="", barmode="stack", legend=dict(orientation="h", y=-0.08))
-    st.plotly_chart(grafik_rapi(fig, 820), use_container_width=True)
+    st.plotly_chart(grafik_rapi(fig, 820), width="stretch")
 
     st.subheader("Per pulau besar")
     pulau = analisis.agregat_pulau(th).sort_values("belanja", ascending=False)
@@ -288,7 +288,7 @@ with tab_banding:
         "Kemandirian fiskal": pulau["kemandirian"].map(persen),
         "Porsi belanja modal": pulau["porsi_modal"].map(persen),
     })
-    st.dataframe(tampil, hide_index=True, use_container_width=True)
+    st.dataframe(tampil, hide_index=True, width="stretch")
 
     if mode_belajar:
         with st.expander("🎓 Mengapa per kapita dan skala log?"):
@@ -315,7 +315,7 @@ with tab_tren:
     data_tren = lebar[lebar["provinsi"].isin(pilih_prov)]
     fig = px.line(data_tren, x="tahun", y=metrik_tren, color="provinsi", markers=True)
     fig.update_layout(xaxis=dict(tickmode="array", tickvals=TAHUN_TERSEDIA), xaxis_title="", yaxis_title=m_tren.nama)
-    st.plotly_chart(grafik_rapi(fig, 460), use_container_width=True)
+    st.plotly_chart(grafik_rapi(fig, 460), width="stretch")
 
     st.subheader("Siapa yang tumbuh paling cepat?")
     kolom_tumbuh = st.radio("Growth", ["belanja", "pendapatan", "pad", "tkdd"], horizontal=True,
@@ -328,7 +328,7 @@ with tab_tren:
         fig = px.bar(tumbuh_th.sort_values(f"pertumbuhan_{kolom_tumbuh}"), x=f"pertumbuhan_{kolom_tumbuh}", y="provinsi",
                      orientation="h", color="pulau", color_discrete_map=WARNA_PULAU)
         fig.update_layout(xaxis_title=f"Pertumbuhan {kolom_tumbuh} {tahun - 1}→{tahun} (%)", yaxis_title="")
-        st.plotly_chart(grafik_rapi(fig, 760), use_container_width=True)
+        st.plotly_chart(grafik_rapi(fig, 760), width="stretch")
         st.caption("Lonjakan atau penurunan tajam pada provinsi di Papua tahun 2023 mencerminkan pemekaran wilayah, "
                    "bukan perubahan kebijakan fiskal.")
 
@@ -339,7 +339,7 @@ with tab_tren:
                                      "belanja_modal": "Modal", "belanja_lainnya": "Lainnya (bagi hasil, bankeu, hibah, bansos)"})
     fig = px.area(nas, x="tahun", y="nilai", color="jenis", color_discrete_map=WARNA_BELANJA)
     fig.update_layout(xaxis=dict(tickmode="array", tickvals=TAHUN_TERSEDIA), xaxis_title="", yaxis_title="Rupiah")
-    st.plotly_chart(grafik_rapi(fig, 380), use_container_width=True)
+    st.plotly_chart(grafik_rapi(fig, 380), width="stretch")
 
 # ---------------------------------------------------------------- tab data
 with tab_data:
@@ -349,7 +349,7 @@ with tab_data:
                     "ketergantungan", "porsi_modal", "porsi_pegawai", "serapan_belanja", "capaian_pendapatan"]
     st.dataframe(
         th[kolom_tampil].sort_values("belanja", ascending=False),
-        hide_index=True, use_container_width=True, height=520,
+        hide_index=True, width="stretch", height=520,
         column_config={
             "penduduk": st.column_config.NumberColumn("Penduduk", format="localized"),
             **{k: st.column_config.NumberColumn(k, format="localized") for k in
@@ -370,7 +370,7 @@ with tab_data:
     rinci = apbd[(apbd["provinsi"] == prov_data) & (apbd["tahun"] == tahun)].copy()
     rinci["akun"] = rinci.apply(lambda r: ("    " * (r["tingkat"] - 1)) + label(r["akun"]), axis=1)
     rinci["% realisasi"] = (rinci["realisasi"] / rinci["anggaran"].where(rinci["anggaran"] != 0) * 100).round(1)
-    st.dataframe(rinci[["akun", "anggaran", "realisasi", "% realisasi"]], hide_index=True, use_container_width=True,
+    st.dataframe(rinci[["akun", "anggaran", "realisasi", "% realisasi"]], hide_index=True, width="stretch",
                  column_config={"anggaran": st.column_config.NumberColumn(format="localized"),
                                 "realisasi": st.column_config.NumberColumn(format="localized")})
 
