@@ -322,3 +322,11 @@ def test_surplus_defisit_status_dan_persen():
     assert hasil.loc[0, "persen"] == pytest.approx(20.0)
     assert hasil.loc[2, "persen"] == pytest.approx(-20.0)
     assert math.isnan(hasil.loc[1, "persen"])
+
+
+def test_porsi_pajak_dalam_pad(apbd_mini, penduduk_mini):
+    lebar = analisis.tabel_lebar(apbd_mini, penduduk_mini).set_index("kode_bps")
+    # Provinsi A: pajak 30 dari PAD 40 -> 75%. Provinsi B tanpa PAD -> kosong, bukan inf.
+    assert lebar.loc["11", "porsi_pajak"] == pytest.approx(75.0)
+    assert pd.isna(lebar.loc["12", "porsi_pajak"])
+    assert "porsi_pajak" in analisis.METRIK
