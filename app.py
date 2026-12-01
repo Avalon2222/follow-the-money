@@ -343,6 +343,27 @@ with tab_tren:
     fig.update_layout(xaxis=dict(tickmode="array", tickvals=TAHUN_TERSEDIA), xaxis_title="", yaxis_title=m_tren.nama)
     st.plotly_chart(grafik_rapi(fig, 460), width="stretch")
 
+    awal_tren, akhir_tren = TAHUN_TERSEDIA[0], TAHUN_TERSEDIA[-1]
+    berubah = analisis.perubahan_antar_tahun(lebar, metrik_tren, awal_tren, akhir_tren)
+    if not berubah.empty:
+        satuan_selisih = "poin persen" if m_tren.satuan == "persen" else "selisih"
+        n1, n2 = st.columns(2)
+        for kolom_naik, judul, bagian in ((n1, "Naik paling banyak", berubah.head(5)),
+                                          (n2, "Turun paling banyak", berubah.tail(5).iloc[::-1])):
+            with kolom_naik:
+                st.markdown(f"**{judul} ({awal_tren} → {akhir_tren})**")
+                st.dataframe(
+                    bagian[["provinsi", "nilai_awal", "nilai_akhir", "selisih"]].assign(
+                        nilai_awal=bagian["nilai_awal"].map(lambda v: nilai_terformat(v, m_tren.satuan)),
+                        nilai_akhir=bagian["nilai_akhir"].map(lambda v: nilai_terformat(v, m_tren.satuan)),
+                        selisih=bagian["selisih"].map(
+                            lambda v: f"{v:+.1f}" if m_tren.satuan == "persen" else nilai_terformat(v, m_tren.satuan)
+                        ),
+                    ).rename(columns={"provinsi": "Provinsi", "nilai_awal": str(awal_tren),
+                                      "nilai_akhir": str(akhir_tren), "selisih": satuan_selisih.capitalize()}),
+                    hide_index=True, width="stretch",
+                )
+
     st.subheader("Siapa yang tumbuh paling cepat?")
     kolom_tumbuh = st.radio("Growth", ["belanja", "pendapatan", "pad", "tkdd"], horizontal=True,
                             format_func=lambda k: {"belanja": "Belanja", "pendapatan": "Pendapatan", "pad": "PAD", "tkdd": "Transfer pusat"}[k])

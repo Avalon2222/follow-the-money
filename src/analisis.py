@@ -345,3 +345,26 @@ def surplus_defisit(lebar_tahun: pd.DataFrame) -> pd.DataFrame:
     ).dropna(subset=["surplus"])
     hasil["status"] = hasil["surplus"].map(lambda v: "Surplus" if v > 0 else "Defisit" if v < 0 else "Seimbang")
     return hasil.sort_values(["surplus", "provinsi"], ascending=[False, True], kind="mergesort").reset_index(drop=True)
+
+
+def perubahan_antar_tahun(lebar: pd.DataFrame, metrik: str, tahun_awal: int, tahun_akhir: int) -> pd.DataFrame:
+    """Perubahan sebuah metrik per provinsi dari ``tahun_awal`` ke ``tahun_akhir``, urut dari kenaikan terbesar.
+
+    Kolom: provinsi, nilai_awal, nilai_akhir, selisih, persen. Provinsi yang tidak punya nilai di salah satu
+    tahun dilewati; persen kosong bila nilai awal 0. Untuk metrik persen, ``selisih`` berarti poin persen.
+    """
+    if metrik not in lebar.columns:
+        raise ValueError(f"Metrik tidak dikenal: {metrik!r}")
+    nilai = pd.to_numeric(lebar[metrik], errors="coerce").replace([float("inf"), float("-inf")], float("nan"))
+    kerja = lebar.assign(_nilai=nilai)
+    awal = kerja[kerja["tahun"] == tahun_awal].drop_duplicates("kode_bps", keep="last").set_index("kode_bps")
+    akhir = kerja[kerja["tahun"] == tahun_akhir].drop_duplicates("kode_bps", keep="last").set_index("kode_bps")
+    hasil = pd.DataFrame({
+        "provinsi": akhir["provinsi"],
+        "nilai_awal": awal["_nilai"],
+        "nilai_akhir": akhir["_nilai"],
+    }).dropna(subset=["nilai_awal", "nilai_akhir"])
+    hasil["selisih"] = hasil["nilai_akhir"] - hasil["nilai_awal"]
+    hasil["persen"] = (hasil["selisih"] / hasil["nilai_awal"].where(hasil["nilai_awal"] != 0).abs() * 100).astype(float)
+    hasil = hasil.sort_values(["selisih", "provinsi"], ascending=[False, True], kind="mergesort")
+    return hasil.rename_axis("kode_bps").reset_index()
