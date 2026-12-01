@@ -57,6 +57,9 @@ METRIK: dict[str, Metrik] = {
                "Bagian belanja untuk gaji dan tunjangan aparatur.", "Reds"),
         Metrik("porsi_pajak", "Porsi Pajak dalam PAD", "persen",
                "Bagian PAD yang berasal dari pajak daerah (kendaraan, BBM, rokok, dan lain-lain).", "PuBuGn"),
+        Metrik("porsi_silpa", "SiLPA terhadap Belanja", "persen",
+               "Sisa anggaran tahun lalu yang terbawa, dibanding belanja tahun ini. Tinggi = banyak dana mengendap.",
+               "OrRd"),
         Metrik("serapan_belanja", "Serapan Belanja (Realisasi / Anggaran)", "persen",
                "Seberapa besar anggaran belanja benar-benar terpakai.", "Purples"),
         Metrik("capaian_pendapatan", "Capaian Pendapatan (Realisasi / Target)", "persen",
@@ -119,6 +122,7 @@ def tambah_rasio(lebar: pd.DataFrame) -> pd.DataFrame:
     df["porsi_barang"] = bagi("belanja_barang", "belanja", 100)
     df["porsi_lainnya"] = bagi("belanja_lainnya", "belanja", 100)
     # Tabel agregat (mis. per pulau) bisa tidak membawa kolom pajak; rasio dibiarkan kosong, bukan KeyError.
+    df["porsi_silpa"] = bagi("silpa", "belanja", 100) if {"silpa", "belanja"} <= set(df.columns) else float("nan")
     df["porsi_pajak"] = bagi("pajak", "pad", 100) if {"pajak", "pad"} <= set(df.columns) else float("nan")
     # Tiap pasangan dicek sendiri: data yang hanya punya baris belanja (tanpa pendapatan) tidak boleh KeyError.
     # Kolom rasionya tetap dibuat (kosong) supaya metrik di METRIK selalu ada: peta dan peringkat
