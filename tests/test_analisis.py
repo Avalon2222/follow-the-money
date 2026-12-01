@@ -342,3 +342,22 @@ def test_porsi_silpa_terhadap_belanja(apbd_mini, penduduk_mini):
     assert lebar.loc["11", "porsi_silpa"] == pytest.approx(15.0)
     assert lebar.loc["12", "porsi_silpa"] == pytest.approx(0.0)
     assert analisis.METRIK["porsi_silpa"].satuan == "persen"
+
+
+def test_perubahan_antar_tahun_urut_kenaikan():
+    lebar = pd.DataFrame({
+        "kode_bps": ["11", "12", "13", "11", "12", "13"],
+        "provinsi": ["A", "B", "C", "A", "B", "C"],
+        "tahun": [2022, 2022, 2022, 2024, 2024, 2024],
+        "belanja": [100.0, 0.0, 50.0, 150.0, 20.0, float("nan")],
+    })
+    hasil = analisis.perubahan_antar_tahun(lebar, "belanja", 2022, 2024)
+    assert list(hasil["provinsi"]) == ["A", "B"]          # C tanpa nilai 2024 dilewati
+    assert hasil.loc[0, "selisih"] == pytest.approx(50.0)
+    assert hasil.loc[0, "persen"] == pytest.approx(50.0)
+    assert pd.isna(hasil.loc[1, "persen"])                # dari 0 tidak punya persen
+
+
+def test_perubahan_antar_tahun_metrik_tidak_dikenal():
+    with pytest.raises(ValueError, match="tidak dikenal"):
+        analisis.perubahan_antar_tahun(pd.DataFrame({"tahun": []}), "xyz", 2022, 2024)
