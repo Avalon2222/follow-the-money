@@ -361,3 +361,16 @@ def test_perubahan_antar_tahun_urut_kenaikan():
 def test_perubahan_antar_tahun_metrik_tidak_dikenal():
     with pytest.raises(ValueError, match="tidak dikenal"):
         analisis.perubahan_antar_tahun(pd.DataFrame({"tahun": []}), "xyz", 2022, 2024)
+
+
+def test_temuan_cepat_satu_tahun(apbd_mini, penduduk_mini):
+    lebar = analisis.tabel_lebar(apbd_mini, penduduk_mini)
+    kalimat = analisis.temuan_cepat(lebar)
+    assert kalimat[0] == "Paling mandiri: A, 40% pendapatannya dari PAD sendiri."
+    assert kalimat[1] == "Paling bergantung pada pusat: B, 100% pendapatan dari transfer."
+    # Provinsi B tidak punya penduduk, jadi perbandingan per kapita butuh minimal dua provinsi -> dilewati.
+    assert len(kalimat) == 2
+
+
+def test_temuan_cepat_kosong():
+    assert analisis.temuan_cepat(pd.DataFrame()) == []
