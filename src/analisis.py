@@ -368,3 +368,28 @@ def perubahan_antar_tahun(lebar: pd.DataFrame, metrik: str, tahun_awal: int, tah
     hasil["persen"] = (hasil["selisih"] / hasil["nilai_awal"].where(hasil["nilai_awal"] != 0).abs() * 100).astype(float)
     hasil = hasil.sort_values(["selisih", "provinsi"], ascending=[False, True], kind="mergesort")
     return hasil.rename_axis("kode_bps").reset_index()
+
+
+def temuan_cepat(lebar_tahun: pd.DataFrame) -> list[str]:
+    """Kalimat temuan singkat untuk satu tahun: provinsi paling mandiri, paling bergantung, belanja per penduduk.
+
+    Memakai `peringkat`, jadi nilai kosong/inf dilewati. Data kosong menghasilkan list kosong.
+    """
+    if lebar_tahun.empty:
+        return []
+    kalimat = []
+    mandiri = peringkat(lebar_tahun, "kemandirian", n=1)
+    if len(mandiri):
+        r = mandiri.iloc[0]
+        kalimat.append(f"Paling mandiri: {r['provinsi']}, {r['kemandirian']:.0f}% pendapatannya dari PAD sendiri.")
+    gantung = peringkat(lebar_tahun, "ketergantungan", n=1)
+    if len(gantung):
+        r = gantung.iloc[0]
+        kalimat.append(f"Paling bergantung pada pusat: {r['provinsi']}, {r['ketergantungan']:.0f}% pendapatan dari transfer.")
+    per_kapita = peringkat(lebar_tahun, "belanja_per_kapita")
+    if len(per_kapita) >= 2:
+        atas, bawah = per_kapita.iloc[0], per_kapita.iloc[-1]
+        kali = atas["belanja_per_kapita"] / bawah["belanja_per_kapita"] if bawah["belanja_per_kapita"] else float("nan")
+        if pd.notna(kali):
+            kalimat.append(f"Belanja per penduduk di {atas['provinsi']} {kali:.1f} kali lipat {bawah['provinsi']}.")
+    return kalimat

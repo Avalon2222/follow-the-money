@@ -96,6 +96,9 @@ tab_peta, tab_profil, tab_banding, tab_tren, tab_data, tab_cara = st.tabs(
 
 # ---------------------------------------------------------------- tab peta
 with tab_peta:
+    temuan = analisis.temuan_cepat(th)
+    if temuan:
+        st.markdown("**Temuan cepat:**\n" + "\n".join(f"- {k}" for k in temuan))
     kolom_kiri, kolom_kanan = st.columns([3, 2])
     with kolom_kiri:
         pilihan = st.selectbox(
