@@ -330,3 +330,15 @@ def test_porsi_pajak_dalam_pad(apbd_mini, penduduk_mini):
     assert lebar.loc["11", "porsi_pajak"] == pytest.approx(75.0)
     assert pd.isna(lebar.loc["12", "porsi_pajak"])
     assert "porsi_pajak" in analisis.METRIK
+
+
+def test_porsi_silpa_terhadap_belanja(apbd_mini, penduduk_mini):
+    tambahan = pd.DataFrame([{
+        "kode_bps": "11", "provinsi": "A", "tahun": 2024, "akun": "Sisa Lebih Perhitungan Anggaran Tahun Sebelumnya",
+        "induk": "Penerimaan Pembiayaan Daerah", "tingkat": 3, "anggaran": 10, "realisasi": 12,
+    }])
+    lebar = analisis.tabel_lebar(pd.concat([apbd_mini, tambahan], ignore_index=True), penduduk_mini).set_index("kode_bps")
+    # SiLPA 12 dibanding belanja 80 -> 15%; provinsi B tanpa SiLPA -> 0%.
+    assert lebar.loc["11", "porsi_silpa"] == pytest.approx(15.0)
+    assert lebar.loc["12", "porsi_silpa"] == pytest.approx(0.0)
+    assert analisis.METRIK["porsi_silpa"].satuan == "persen"
