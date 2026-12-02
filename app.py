@@ -436,6 +436,12 @@ with tab_data:
         st.caption("Pemeriksaan otomatis: kode provinsi ganda, penduduk kosong, PAD + TKD melebihi pendapatan, rincian belanja "
                    "yang tidak sama dengan totalnya. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
         st.dataframe(laporan.cek_kualitas(th), width="stretch", hide_index=True)
+    with st.expander("📖 Kamus kolom"):
+        st.caption("Tipe data, persentase terisi, dan contoh nilai setiap kolom indikator; berguna sebelum mengolah CSV hasil unduhan.")
+        st.dataframe(
+            laporan.kamus_kolom(th), width="stretch", hide_index=True,
+            column_config={"terisi_persen": st.column_config.ProgressColumn("Terisi", format="%.0f%%", min_value=0, max_value=100)},
+        )
 
     st.subheader("Account details")
     prov_data = st.selectbox("Province", sorted(apbd["provinsi"].unique()), key="prov_data")
