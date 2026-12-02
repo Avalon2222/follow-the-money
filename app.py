@@ -429,6 +429,9 @@ with tab_data:
     st.download_button("📝 Unduh laporan Markdown", laporan.laporan_markdown(th, tahun, basis).encode("utf-8"),
                        file_name=f"laporan_apbd_{tahun}.md", mime="text/markdown",
                        help="Angka nasional, provinsi dengan belanja terbesar, dan kemandirian tertinggi dalam format Markdown.")
+    with st.expander("📣 Teks ringkas untuk dibagikan"):
+        st.caption("Satu paragraf (maks. 280 karakter) yang merangkum tahun terpilih. Salin dari kotak di bawah.")
+        st.code(laporan.teks_bagikan(th, tahun, basis), language=None)
     with st.expander("🩺 Cek kualitas data (tahun terpilih)"):
         st.caption("Pemeriksaan otomatis: kode provinsi ganda, penduduk kosong, PAD + TKD melebihi pendapatan, rincian belanja "
                    "yang tidak sama dengan totalnya. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")

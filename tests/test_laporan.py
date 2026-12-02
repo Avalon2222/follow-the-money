@@ -51,3 +51,18 @@ def test_laporan_markdown_lengkap(apbd_mini, penduduk_mini):
 def test_laporan_markdown_kosong(apbd_mini, penduduk_mini):
     th = analisis.tabel_lebar(apbd_mini, penduduk_mini).iloc[0:0]
     assert "Tidak ada data" in laporan.laporan_markdown(th, 2020, "anggaran")
+
+
+def test_teks_bagikan_lengkap_dan_dipotong(apbd_mini, penduduk_mini):
+    th = analisis.tabel_lebar(apbd_mini, penduduk_mini)
+    teks = laporan.teks_bagikan(th, 2024, "realisasi")
+    assert teks.startswith("Follow the Money 2024: pemda se-Indonesia membelanjakan Rp ")
+    assert "pendapatannya dari transfer pusat" in teks and teks.endswith("#APBD #OpenData")
+    assert "merencanakan belanja" in laporan.teks_bagikan(th, 2024, "anggaran")
+    pendek = laporan.teks_bagikan(th, 2024, "realisasi", batas=30)
+    assert len(pendek) <= 30 and pendek.endswith("…")
+
+
+def test_teks_bagikan_kosong(apbd_mini, penduduk_mini):
+    th = analisis.tabel_lebar(apbd_mini, penduduk_mini).iloc[0:0]
+    assert "belum ada data APBD provinsi untuk 2019" in laporan.teks_bagikan(th, 2019, "realisasi")
