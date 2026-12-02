@@ -44,3 +44,28 @@ def cek_kualitas(th: pd.DataFrame) -> pd.DataFrame:
     catat("Rincian belanja tidak sama dengan total", belanja_tak_cocok, belanja_tak_cocok > 0)
 
     return pd.DataFrame(baris, columns=["pemeriksaan", "nilai", "status"])
+
+
+def laporan_markdown(th: pd.DataFrame, tahun: int, basis: str, n_teratas: int = 5) -> str:
+    """Laporan Markdown: angka nasional, provinsi dengan belanja terbesar, dan kemandirian fiskal tertinggi."""
+    baris = [f"# Follow the Money: APBD provinsi {tahun} ({basis})", ""]
+    if th.empty:
+        baris.append("_Tidak ada data untuk tahun ini._")
+        return "\n".join(baris)
+    nasional = analisis.ringkasan_nasional(th)
+    baris += [
+        f"- Pendapatan daerah: **{rupiah(nasional['pendapatan'])}**",
+        f"- Belanja daerah: **{rupiah(nasional['belanja'])}**",
+        f"- Porsi transfer pusat: **{persen(nasional['ketergantungan'])}**; kemandirian (PAD): **{persen(nasional['kemandirian'])}**",
+        f"- Porsi belanja modal: **{persen(nasional['porsi_modal'])}**; belanja pegawai: **{persen(nasional['porsi_pegawai'])}**",
+    ]
+    for kalimat in analisis.temuan_cepat(th):
+        baris.append(f"- {kalimat}")
+    besar = analisis.peringkat(th, "belanja", n_teratas)
+    baris += ["", "## Belanja terbesar", "", "| # | Provinsi | Belanja |", "|---|---|---|"]
+    baris += [f"| {r.peringkat} | {r.provinsi} | {rupiah(r.belanja)} |" for r in besar.itertuples()]
+    mandiri = analisis.peringkat(th, "kemandirian", n_teratas)
+    baris += ["", "## Kemandirian fiskal tertinggi (PAD / pendapatan)", "", "| # | Provinsi | Kemandirian |", "|---|---|---|"]
+    baris += [f"| {r.peringkat} | {r.provinsi} | {persen(r.kemandirian)} |" for r in mandiri.itertuples()]
+    baris += ["", "_Sumber: Portal SIKD DJPK Kemenkeu dan BPS; diolah di Follow the Money._"]
+    return "\n".join(baris)

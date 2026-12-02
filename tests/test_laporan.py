@@ -37,3 +37,17 @@ def test_cek_kualitas_kosong(apbd_mini, penduduk_mini):
     th = analisis.tabel_lebar(apbd_mini, penduduk_mini).iloc[0:0]
     hasil = laporan.cek_kualitas(th)
     assert len(hasil) == 1 and hasil.iloc[0]["status"] == "perhatian"
+
+
+def test_laporan_markdown_lengkap(apbd_mini, penduduk_mini):
+    th = analisis.tabel_lebar(apbd_mini, penduduk_mini)
+    teks = laporan.laporan_markdown(th, 2024, "realisasi")
+    assert teks.startswith("# Follow the Money: APBD provinsi 2024 (realisasi)")
+    assert "Pendapatan daerah: **" in teks and "## Belanja terbesar" in teks
+    assert "| 1 | A |" in teks  # provinsi A belanja 80 > B
+    assert "## Kemandirian fiskal tertinggi" in teks
+
+
+def test_laporan_markdown_kosong(apbd_mini, penduduk_mini):
+    th = analisis.tabel_lebar(apbd_mini, penduduk_mini).iloc[0:0]
+    assert "Tidak ada data" in laporan.laporan_markdown(th, 2020, "anggaran")

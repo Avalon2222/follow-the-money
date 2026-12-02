@@ -426,6 +426,9 @@ with tab_data:
                        file_name="indikator_apbd_provinsi.csv", mime="text/csv")
     u2.download_button("⬇️ Download data mentah per akun (CSV)", apbd.to_csv(index=False).encode("utf-8"),
                        file_name="apbd_provinsi.csv", mime="text/csv")
+    st.download_button("📝 Unduh laporan Markdown", laporan.laporan_markdown(th, tahun, basis).encode("utf-8"),
+                       file_name=f"laporan_apbd_{tahun}.md", mime="text/markdown",
+                       help="Angka nasional, provinsi dengan belanja terbesar, dan kemandirian tertinggi dalam format Markdown.")
     with st.expander("🩺 Cek kualitas data (tahun terpilih)"):
         st.caption("Pemeriksaan otomatis: kode provinsi ganda, penduduk kosong, PAD + TKD melebihi pendapatan, rincian belanja "
                    "yang tidak sama dengan totalnya. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
