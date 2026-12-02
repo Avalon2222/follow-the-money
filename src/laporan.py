@@ -1,0 +1,46 @@
+"""Laporan dan pemeriksaan kualitas tabel indikator APBD.
+
+Fungsi murni (tanpa Streamlit) supaya mudah diuji: memeriksa kesehatan tabel indikator per provinsi, menyusun
+laporan Markdown, dan membuat teks ringkas yang siap dibagikan.
+"""
+from __future__ import annotations
+
+import pandas as pd
+
+from src import analisis
+from src.format import persen, rupiah
+
+
+def cek_kualitas(th: pd.DataFrame) -> pd.DataFrame:
+    """Pemeriksaan kualitas tabel indikator satu tahun: kolom pemeriksaan, nilai, status ("ok" / "perhatian")."""
+    baris: list[tuple[str, str, str]] = []
+
+    def catat(nama: str, nilai: int | float | str, bermasalah: bool) -> None:
+        baris.append((nama, str(nilai), "perhatian" if bermasalah else "ok"))
+
+    catat("Jumlah provinsi", len(th), len(th) == 0)
+    if th.empty:
+        return pd.DataFrame(baris, columns=["pemeriksaan", "nilai", "status"])
+
+    dobel = int(th["kode_bps"].duplicated().sum())
+    catat("Kode provinsi ganda", dobel, dobel > 0)
+
+    penduduk = pd.to_numeric(th["penduduk"], errors="coerce")
+    tanpa_penduduk = int((penduduk.isna() | (penduduk <= 0)).sum())
+    catat("Penduduk kosong atau nol", tanpa_penduduk, tanpa_penduduk > 0)
+
+    pendapatan = pd.to_numeric(th["pendapatan"], errors="coerce")
+    belanja = pd.to_numeric(th["belanja"], errors="coerce")
+    tak_wajar = int((pendapatan.isna() | (pendapatan <= 0) | belanja.isna() | (belanja <= 0)).sum())
+    catat("Pendapatan atau belanja kosong/≤ 0", tak_wajar, tak_wajar > 0)
+
+    pad = pd.to_numeric(th["pad"], errors="coerce")
+    tkdd = pd.to_numeric(th["tkdd"], errors="coerce")
+    komponen_lebih = int(((pad.fillna(0) + tkdd.fillna(0)) > pendapatan * 1.001).sum())
+    catat("PAD + TKD melebihi pendapatan", komponen_lebih, komponen_lebih > 0)
+
+    rincian = sum(pd.to_numeric(th[k], errors="coerce").fillna(0) for k in ["belanja_pegawai", "belanja_barang", "belanja_modal", "belanja_lainnya"])
+    belanja_tak_cocok = int(((rincian - belanja).abs() > belanja.abs() * 0.001).sum())
+    catat("Rincian belanja tidak sama dengan total", belanja_tak_cocok, belanja_tak_cocok > 0)
+
+    return pd.DataFrame(baris, columns=["pemeriksaan", "nilai", "status"])

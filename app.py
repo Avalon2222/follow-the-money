@@ -11,7 +11,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import analisis, muat_data, peta
+from src import analisis, laporan, muat_data, peta
 from src.format import angka_id, orang, persen, rupiah
 from src.skema import label
 
@@ -426,6 +426,10 @@ with tab_data:
                        file_name="indikator_apbd_provinsi.csv", mime="text/csv")
     u2.download_button("⬇️ Download data mentah per akun (CSV)", apbd.to_csv(index=False).encode("utf-8"),
                        file_name="apbd_provinsi.csv", mime="text/csv")
+    with st.expander("🩺 Cek kualitas data (tahun terpilih)"):
+        st.caption("Pemeriksaan otomatis: kode provinsi ganda, penduduk kosong, PAD + TKD melebihi pendapatan, rincian belanja "
+                   "yang tidak sama dengan totalnya. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
+        st.dataframe(laporan.cek_kualitas(th), width="stretch", hide_index=True)
 
     st.subheader("Account details")
     prov_data = st.selectbox("Province", sorted(apbd["provinsi"].unique()), key="prov_data")

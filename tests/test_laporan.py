@@ -1,0 +1,39 @@
+"""Tes src/laporan.py: cek kualitas, laporan Markdown, teks bagikan, kamus kolom."""
+from __future__ import annotations
+
+import pandas as pd
+
+from src import analisis, laporan
+
+
+def _idx(hasil: pd.DataFrame) -> pd.DataFrame:
+    return hasil.set_index("pemeriksaan")
+
+
+def test_cek_kualitas_menandai_penduduk_nol(apbd_mini, penduduk_mini):
+    th = analisis.tabel_lebar(apbd_mini, penduduk_mini)
+    hasil = _idx(laporan.cek_kualitas(th))
+    assert hasil.loc["Jumlah provinsi", "nilai"] == "2"
+    assert hasil.loc["Kode provinsi ganda", "status"] == "ok"
+    assert hasil.loc["Penduduk kosong atau nol", "nilai"] == "1"  # provinsi B berpenduduk 0
+    assert hasil.loc["PAD + TKD melebihi pendapatan", "status"] == "ok"
+    assert hasil.loc["Rincian belanja tidak sama dengan total", "status"] == "ok"
+
+
+def test_cek_kualitas_menangkap_masalah(apbd_mini, penduduk_mini):
+    th = analisis.tabel_lebar(apbd_mini, penduduk_mini)
+    th.loc[th.index[1], "kode_bps"] = th.loc[th.index[0], "kode_bps"]
+    th.loc[th.index[0], "pad"] = th.loc[th.index[0], "pendapatan"]  # PAD + TKD > pendapatan
+    th.loc[th.index[0], "belanja_modal"] += 100
+    th.loc[th.index[1], "belanja"] = 0
+    hasil = _idx(laporan.cek_kualitas(th))
+    assert hasil.loc["Kode provinsi ganda", "nilai"] == "1"
+    assert hasil.loc["PAD + TKD melebihi pendapatan", "nilai"] == "1"
+    assert hasil.loc["Rincian belanja tidak sama dengan total", "status"] == "perhatian"
+    assert hasil.loc["Pendapatan atau belanja kosong/≤ 0", "nilai"] == "1"
+
+
+def test_cek_kualitas_kosong(apbd_mini, penduduk_mini):
+    th = analisis.tabel_lebar(apbd_mini, penduduk_mini).iloc[0:0]
+    hasil = laporan.cek_kualitas(th)
+    assert len(hasil) == 1 and hasil.iloc[0]["status"] == "perhatian"
