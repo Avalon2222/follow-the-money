@@ -66,3 +66,16 @@ def test_teks_bagikan_lengkap_dan_dipotong(apbd_mini, penduduk_mini):
 def test_teks_bagikan_kosong(apbd_mini, penduduk_mini):
     th = analisis.tabel_lebar(apbd_mini, penduduk_mini).iloc[0:0]
     assert "belum ada data APBD provinsi untuk 2019" in laporan.teks_bagikan(th, 2019, "realisasi")
+
+
+def test_kamus_kolom_terisi_contoh_keterangan(apbd_mini, penduduk_mini):
+    th = analisis.tabel_lebar(apbd_mini, penduduk_mini)
+    kamus = laporan.kamus_kolom(th).set_index("kolom")
+    assert kamus.loc["provinsi", "contoh"] == "A"
+    assert kamus.loc["belanja_per_kapita", "terisi_persen"] == 50.0  # provinsi B penduduk 0 -> kosong
+    assert kamus.loc["kemandirian", "keterangan"] == "PAD / pendapatan (%)"
+
+
+def test_kamus_kolom_kosong_dan_kustom():
+    kamus = laporan.kamus_kolom(pd.DataFrame(columns=["x"]), {"x": "uji"})
+    assert kamus.iloc[0].to_dict() == {"kolom": "x", "tipe": "object", "terisi_persen": 0.0, "contoh": "", "keterangan": "uji"}

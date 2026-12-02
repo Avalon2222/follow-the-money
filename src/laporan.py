@@ -85,3 +85,35 @@ def teks_bagikan(th: pd.DataFrame, tahun: int, basis: str, batas: int = 280) -> 
     if len(teks) > batas:
         teks = teks[: batas - 1].rstrip() + "…"
     return teks
+
+
+KETERANGAN_KOLOM = {
+    "kode_bps": "Kode provinsi BPS", "provinsi": "Nama provinsi", "pulau": "Kelompok pulau", "tahun": "Tahun anggaran",
+    "penduduk": "Jumlah penduduk (BPS)", "pendapatan": "Total pendapatan daerah (Rp)",
+    "pad": "Pendapatan Asli Daerah (Rp)", "tkdd": "Transfer ke Daerah (Rp)",
+    "belanja": "Total belanja daerah (Rp)", "belanja_pegawai": "Belanja pegawai (Rp)",
+    "belanja_barang": "Belanja barang dan jasa (Rp)", "belanja_modal": "Belanja modal (Rp)",
+    "belanja_lainnya": "Belanja lainnya (Rp)", "belanja_per_kapita": "Belanja per penduduk (Rp)",
+    "kemandirian": "PAD / pendapatan (%)", "ketergantungan": "TKD / pendapatan (%)",
+    "porsi_modal": "Belanja modal / belanja (%)", "porsi_pegawai": "Belanja pegawai / belanja (%)",
+    "serapan_belanja": "Realisasi / anggaran belanja (%)", "capaian_pendapatan": "Realisasi / anggaran pendapatan (%)",
+    "surplus": "Pendapatan dikurangi belanja (Rp)",
+}
+
+
+def kamus_kolom(df: pd.DataFrame, keterangan: dict[str, str] | None = None) -> pd.DataFrame:
+    """Kamus kolom otomatis: nama, tipe data, persentase terisi, contoh nilai, dan keterangan."""
+    keterangan = KETERANGAN_KOLOM if keterangan is None else keterangan
+    baris = []
+    for kolom in df.columns:
+        seri = df[kolom]
+        terisi = seri.notna() & ~seri.astype(str).str.strip().eq("")
+        contoh = seri[terisi]
+        baris.append({
+            "kolom": kolom,
+            "tipe": str(seri.dtype),
+            "terisi_persen": round(float(terisi.mean() * 100), 1) if len(seri) else 0.0,
+            "contoh": str(contoh.iloc[0]) if len(contoh) else "",
+            "keterangan": keterangan.get(kolom, ""),
+        })
+    return pd.DataFrame(baris, columns=["kolom", "tipe", "terisi_persen", "contoh", "keterangan"])
