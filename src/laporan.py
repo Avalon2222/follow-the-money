@@ -69,3 +69,19 @@ def laporan_markdown(th: pd.DataFrame, tahun: int, basis: str, n_teratas: int = 
     baris += [f"| {r.peringkat} | {r.provinsi} | {persen(r.kemandirian)} |" for r in mandiri.itertuples()]
     baris += ["", "_Sumber: Portal SIKD DJPK Kemenkeu dan BPS; diolah di Follow the Money._"]
     return "\n".join(baris)
+
+
+def teks_bagikan(th: pd.DataFrame, tahun: int, basis: str, batas: int = 280) -> str:
+    """Satu paragraf pendek (maks. `batas` karakter) yang merangkum tahun terpilih, siap ditempel ke media sosial."""
+    if th.empty:
+        return f"Follow the Money: belum ada data APBD provinsi untuk {tahun}."
+    nasional = analisis.ringkasan_nasional(th)
+    kata = "membelanjakan" if basis == "realisasi" else "merencanakan belanja"
+    teks = (
+        f"Follow the Money {tahun}: pemda se-Indonesia {kata} {rupiah(nasional['belanja'])}, "
+        f"{persen(nasional['ketergantungan'], 0)} pendapatannya dari transfer pusat dan hanya "
+        f"{persen(nasional['porsi_modal'], 0)} belanja untuk modal. #APBD #OpenData"
+    )
+    if len(teks) > batas:
+        teks = teks[: batas - 1].rstrip() + "…"
+    return teks
