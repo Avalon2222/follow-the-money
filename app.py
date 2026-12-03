@@ -71,6 +71,13 @@ with st.sidebar:
                      index=["realisasi", "anggaran"].index(
                          tautan.baca_pilihan(params_url, "basis", ["realisasi", "anggaran"], "realisasi")),
                      help="Realisasi = yang benar-benar diterima/dibelanjakan. Anggaran = rencana dalam APBD.")
+    # APA: filter aktif ditulis ke URL. MENGAPA: alamat halaman bisa disalin untuk membagikan tampilan ini;
+    # nilai bawaan tidak ditulis supaya tautan tetap pendek.
+    nilai_url = {"tahun": tahun, "basis": basis}
+    bawaan_url = {"tahun": TAHUN_TERSEDIA[-1], "basis": "realisasi"}
+    tautan.terapkan(st.query_params, tautan.buat_params(nilai_url, bawaan_url), list(bawaan_url))
+    st.caption("🔗 Filter tersimpan di alamat halaman. Salin URL untuk membagikan tampilan ini.")
+
     mode_belajar = st.toggle("🎓 Learning mode", value=False,
                              help="Menampilkan penjelasan konsep dan rumus di setiap bagian.")
     st.divider()
@@ -163,6 +170,7 @@ with tab_profil:
     daftar = th.sort_values("provinsi")["provinsi"].tolist()
     prov = st.selectbox("Select province", daftar, index=daftar.index(tautan.baca_pilihan(
         params_url, "prov", daftar, "Jawa Barat" if "Jawa Barat" in daftar else daftar[0])))
+    tautan.terapkan(st.query_params, tautan.buat_params({"prov": prov}, {"prov": "Jawa Barat"}), ["prov"])
     baris = th[th["provinsi"] == prov].iloc[0]
     kode = baris["kode_bps"]
     semua_tahun = lebar[lebar["kode_bps"] == kode].sort_values("tahun")
