@@ -11,7 +11,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import analisis, laporan, muat_data, peta
+from src import analisis, glosarium, laporan, muat_data, peta
 from src.format import angka_id, orang, persen, rupiah
 from src.skema import label
 
@@ -457,6 +457,15 @@ with tab_data:
 
 # ---------------------------------------------------------------- tab cara kerja
 with tab_cara:
+    # APA: glosarium yang bisa dicari. MENGAPA: banyak singkatan teknis; pembaca baru bisa langsung mencari artinya.
+    with st.expander("📖 Glosarium istilah"):
+        kueri_istilah = st.text_input("Cari istilah", placeholder="contoh: PAD", key="cari_istilah")
+        hasil_istilah = glosarium.cari_istilah(kueri_istilah)
+        if not hasil_istilah:
+            st.caption("Istilah tidak ditemukan. Coba kata lain.")
+        for istilah, arti in hasil_istilah:
+            st.markdown(f"**{istilah}**: {arti}")
+
     st.markdown(
         """
         ### Dari portal pemerintah sampai peta
