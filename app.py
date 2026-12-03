@@ -11,7 +11,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import analisis, glosarium, laporan, muat_data, peta
+from src import analisis, glosarium, laporan, muat_data, peta, tautan
 from src.format import angka_id, orang, persen, rupiah
 from src.skema import label
 
@@ -57,10 +57,19 @@ TAHUN_TERSEDIA = sorted(apbd["tahun"].unique())
 
 # ---------------------------------------------------------------- sidebar
 with st.sidebar:
+    # APA: nilai awal filter bisa datang dari URL, dibaca sekali per sesi. MENGAPA: tautan yang dibagikan
+    # membuka tampilan yang sama, dan URL rusak cukup diabaikan.
+    if "params_awal" not in st.session_state:
+        st.session_state.params_awal = st.query_params.to_dict()
+    params_url = st.session_state.params_awal
+
     st.title("💸 Follow the Money")
     st.caption("Every rupiah has a destination.")
-    tahun = st.select_slider("Fiscal year", options=TAHUN_TERSEDIA, value=TAHUN_TERSEDIA[-1])
+    tahun = st.select_slider("Fiscal year", options=TAHUN_TERSEDIA,
+                             value=tautan.baca_pilihan(params_url, "tahun", TAHUN_TERSEDIA, TAHUN_TERSEDIA[-1]))
     basis = st.radio("Figures", ["realisasi", "anggaran"], horizontal=True,
+                     index=["realisasi", "anggaran"].index(
+                         tautan.baca_pilihan(params_url, "basis", ["realisasi", "anggaran"], "realisasi")),
                      help="Realisasi = yang benar-benar diterima/dibelanjakan. Anggaran = rencana dalam APBD.")
     mode_belajar = st.toggle("🎓 Learning mode", value=False,
                              help="Menampilkan penjelasan konsep dan rumus di setiap bagian.")
@@ -152,7 +161,8 @@ with tab_peta:
 # ---------------------------------------------------------------- tab profil
 with tab_profil:
     daftar = th.sort_values("provinsi")["provinsi"].tolist()
-    prov = st.selectbox("Select province", daftar, index=daftar.index("Jawa Barat") if "Jawa Barat" in daftar else 0)
+    prov = st.selectbox("Select province", daftar, index=daftar.index(tautan.baca_pilihan(
+        params_url, "prov", daftar, "Jawa Barat" if "Jawa Barat" in daftar else daftar[0])))
     baris = th[th["provinsi"] == prov].iloc[0]
     kode = baris["kode_bps"]
     semua_tahun = lebar[lebar["kode_bps"] == kode].sort_values("tahun")
