@@ -11,7 +11,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import aksesibel, analisis, glosarium, laporan, muat_data, peta, tautan
+from src import aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, peta, tautan
 from src.format import angka_id, orang, persen, rupiah
 from src.skema import label
 
@@ -105,6 +105,15 @@ k1.metric("Pendapatan daerah", rupiah(nasional["pendapatan"]))
 k2.metric("Belanja daerah", rupiah(nasional["belanja"]))
 k3.metric("Porsi transfer pusat", persen(nasional["ketergantungan"]), help="TKD / total pendapatan daerah")
 k4.metric("Porsi belanja modal", persen(nasional["porsi_modal"]), help="Belanja modal / total belanja daerah")
+
+# APA: tanggal terakhir tiap dataset + umurnya, ringkasannya tampil di sidebar.
+# MENGAPA: pembaca langsung tahu seberapa baru data yang dilihat, dan pipeline pembaruan
+# yang macet cepat terlihat.
+KESEGARAN = [
+    kesegaran.ringkas_dataset("APBD provinsi (DJPK)", apbd["tahun"], "tahunan", jenis="tahun"),
+    kesegaran.ringkas_dataset("Penduduk provinsi", [2025], "statis", jenis="tahun", baris=len(penduduk)),
+]
+st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
 
 tab_peta, tab_profil, tab_banding, tab_tren, tab_data, tab_cara = st.tabs(
     ["🗺️ Map", "🔍 Province profile", "⚖️ Comparison", "📈 Trends", "📋 Data & Sources", "🧭 How it works"]
@@ -475,6 +484,12 @@ with tab_data:
 
 # ---------------------------------------------------------------- tab cara kerja
 with tab_cara:
+    # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
+    with st.expander("📅 Cakupan & kesegaran data"):
+        st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
+                   "🟢 sesuai jadwal, 🟡 mulai terlambat, 🔴 jauh lewat jadwal, ⚪ arsip yang memang tidak diperbarui.")
+        st.dataframe(kesegaran.tabel_kesegaran(KESEGARAN), hide_index=True, width="stretch")
+
     # APA: glosarium yang bisa dicari. MENGAPA: banyak singkatan teknis; pembaca baru bisa langsung mencari artinya.
     with st.expander("📖 Glosarium istilah"):
         kueri_istilah = st.text_input("Cari istilah", placeholder="contoh: PAD", key="cari_istilah")
