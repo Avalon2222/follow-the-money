@@ -39,6 +39,16 @@ belanjanya paling banyak per orang? Berapa bagian uang yang benar-benar menjadi 
 Sekaligus, proyek ini menjadi latihan membangun alur data lengkap: mengunduh dari portal pemerintah,
 merapikan struktur akun, menghitung indikator, dan menyajikannya dalam choropleth dan diagram aliran.
 
+## 🚀 Mulai dari sini
+
+**Ke mana uang APBD provinsi di Indonesia mengalir?** Buka aplikasinya, lalu coba tiga langkah ini:
+
+1. **🗺️ Map**: Lihat sebaran nilai APBD 38 provinsi, lalu ganti Figures di sidebar antara realisasi dan anggaran.
+2. **🔍 Province profile**: Pilih satu provinsi untuk melihat aliran uangnya dari pendapatan sampai belanja.
+3. **⚖️ Comparison**: Adu dua provinsi secara langsung lewat Head-to-head dua provinsi.
+
+Langkah yang sama juga tampil di aplikasi, di expander **🚀 Mulai dari sini** di atas deretan tab.
+
 ## Fitur
 
 | Tab | Isi |
