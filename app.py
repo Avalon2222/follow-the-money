@@ -11,7 +11,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, panduan, peta, tautan
+from src import aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, mulai_cepat, panduan, peta, tautan
 from src.format import angka_id, orang, persen, rupiah
 from src.skema import label
 
@@ -126,6 +126,10 @@ def tampilkan_tip(label: str) -> None:
 
 
 LABEL_TAB = ["🗺️ Map", "🔍 Province profile", "⚖️ Comparison", "📈 Trends", "📋 Data & Sources", "🧭 How it works"]
+# APA: tiga langkah pertama untuk pengunjung baru (lihat src/mulai_cepat.py). MENGAPA: aplikasi ini punya
+# banyak tab; pengunjung yang baru datang langsung tahu harus mulai dari mana.
+with st.expander(mulai_cepat.JUDUL, expanded=False):
+    st.markdown(mulai_cepat.teks_mulai(LABEL_TAB))
 tab_peta, tab_profil, tab_banding, tab_tren, tab_data, tab_cara = st.tabs(LABEL_TAB)
 
 # ---------------------------------------------------------------- tab peta
