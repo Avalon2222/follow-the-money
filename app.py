@@ -11,7 +11,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from streamlit_folium import st_folium
 
-from src import aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, peta, tautan
+from src import aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, panduan, peta, tautan
 from src.format import angka_id, orang, persen, rupiah
 from src.skema import label
 
@@ -114,13 +114,23 @@ KESEGARAN = [
     kesegaran.ringkas_dataset("Penduduk provinsi", [2025], "statis", jenis="tahun", baris=len(penduduk)),
 ]
 st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
+tampil_tips = st.sidebar.toggle("💡 Tips per tab", value=True,
+                                 help="Satu tips singkat di atas setiap tab, berganti setiap hari.")
 
-tab_peta, tab_profil, tab_banding, tab_tren, tab_data, tab_cara = st.tabs(
-    ["🗺️ Map", "🔍 Province profile", "⚖️ Comparison", "📈 Trends", "📋 Data & Sources", "🧭 How it works"]
-)
+
+def tampilkan_tip(label: str) -> None:
+    """Satu tips singkat di atas tab, berganti setiap hari (lihat src/panduan.py)."""
+    tip = panduan.tip_hari_ini(label) if tampil_tips else None
+    if tip:
+        st.caption(panduan.teks_tip(tip))
+
+
+LABEL_TAB = ["🗺️ Map", "🔍 Province profile", "⚖️ Comparison", "📈 Trends", "📋 Data & Sources", "🧭 How it works"]
+tab_peta, tab_profil, tab_banding, tab_tren, tab_data, tab_cara = st.tabs(LABEL_TAB)
 
 # ---------------------------------------------------------------- tab peta
 with tab_peta:
+    tampilkan_tip(LABEL_TAB[0])
     temuan = analisis.temuan_cepat(th)
     if temuan:
         st.markdown("**Temuan cepat:**\n" + "\n".join(f"- {k}" for k in temuan))
@@ -176,6 +186,7 @@ with tab_peta:
 
 # ---------------------------------------------------------------- tab profil
 with tab_profil:
+    tampilkan_tip(LABEL_TAB[1])
     daftar = th.sort_values("provinsi")["provinsi"].tolist()
     prov = st.selectbox("Select province", daftar, index=daftar.index(tautan.baca_pilihan(
         params_url, "prov", daftar, "Jawa Barat" if "Jawa Barat" in daftar else daftar[0])))
@@ -285,6 +296,7 @@ with tab_profil:
 
 # ---------------------------------------------------------------- tab perbandingan
 with tab_banding:
+    tampilkan_tip(LABEL_TAB[2])
     st.subheader("Siapa mandiri, siapa bergantung, siapa membelanjakan paling banyak per orang?")
     skala_log = st.checkbox("Sumbu belanja per penduduk dalam skala logaritmik", value=True)
     fig = px.scatter(
@@ -362,6 +374,7 @@ with tab_banding:
 
 # ---------------------------------------------------------------- tab tren
 with tab_tren:
+    tampilkan_tip(LABEL_TAB[3])
     st.subheader("Perubahan 2022 → 2024")
     metrik_tren = st.selectbox("Indicator", options=list(analisis.METRIK),
                                format_func=lambda k: analisis.METRIK[k].nama, index=0, key="metrik_tren")
@@ -432,6 +445,7 @@ with tab_tren:
 
 # ---------------------------------------------------------------- tab data
 with tab_data:
+    tampilkan_tip(LABEL_TAB[4])
     st.subheader(f"Tabel indikator per provinsi, {tahun} ({basis})")
     kolom_tampil = ["provinsi", "pulau", "penduduk", "pendapatan", "pad", "tkdd", "belanja", "belanja_pegawai",
                     "belanja_barang", "belanja_modal", "belanja_lainnya", "belanja_per_kapita", "kemandirian",
@@ -484,6 +498,7 @@ with tab_data:
 
 # ---------------------------------------------------------------- tab cara kerja
 with tab_cara:
+    tampilkan_tip(LABEL_TAB[5])
     # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
     with st.expander("📅 Cakupan & kesegaran data"):
         st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
