@@ -128,6 +128,20 @@ Tiga berkas, semuanya publik. Rincian lengkap beserta catatan pengolahan ada di 
 
 Python 3.11+, pandas, Streamlit, streamlit-folium, Folium, Plotly, pytest.
 
+## 📚 Cara mengutip
+
+Kalau angka, grafik, atau kode dari proyek ini kamu pakai di tulisan, presentasi, atau laporan, kutip seperti ini (gaya APA):
+
+> Avalon2222. (2026). Follow the Money [Perangkat lunak]. GitHub. https://github.com/Avalon2222/follow-the-money. Aplikasi web: https://follow-the-money.streamlit.app.
+
+Versi BibTeX, kutipan untuk setiap sumber data, dan tombol unduh `.bib` ada di aplikasi, bagian **📚 Cara mengutip** (satu tempat dengan glosarium). GitHub juga membaca [`CITATION.cff`](CITATION.cff), jadi tombol **Cite this repository** di sidebar repo langsung memberi format APA dan BibTeX.
+
+Yang paling penting tetap sumber aslinya. Sebutkan juga:
+
+- [Portal Data APBD (SIKD)](https://djpk.kemenkeu.go.id/portal/data/apbd), Direktorat Jenderal Perimbangan Keuangan, Kementerian Keuangan RI
+- [Proyeksi penduduk provinsi pertengahan 2025](https://www.bps.go.id/), Badan Pusat Statistik
+- [Indonesia GeoJSON & TopoJSON Maps (38 Provinces)](https://github.com/denyherianto/indonesia-geojson-topojson-maps-with-38-provinces), Deny Herianto. Lisensi: CC BY 4.0
+
 ## Lisensi
 
 MIT. Data APBD dan penduduk bersifat publik (DJPK Kemenkeu, BPS); GeoJSON provinsi oleh Deny Herianto, CC BY 4.0.

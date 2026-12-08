@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this app, its code, or its numbers, please cite it as below and credit the original data sources listed in references."
+type: software
+title: "Follow the Money"
+abstract: "Every rupiah has a destination. Peta aliran APBD 38 provinsi Indonesia: dari pajak dan transfer pusat sampai gaji dan pembangunan. Data publik DJPK Kemenkeu."
+authors:
+  - alias: "Avalon2222"
+repository-code: "https://github.com/Avalon2222/follow-the-money"
+url: "https://follow-the-money.streamlit.app"
+license: MIT
+date-released: "2026-10-31"
+keywords:
+  - "apbd"
+  - "choropleth"
+  - "data-visualization"
+  - "folium"
+  - "geospatial"
+  - "indonesia"
+  - "kemenkeu"
+  - "open-data"
+references:
+  - type: data
+    title: "Portal Data APBD (SIKD)"
+    authors:
+      - name: "Direktorat Jenderal Perimbangan Keuangan, Kementerian Keuangan RI"
+    url: "https://djpk.kemenkeu.go.id/portal/data/apbd"
+  - type: data
+    title: "Proyeksi penduduk provinsi pertengahan 2025"
+    authors:
+      - name: "Badan Pusat Statistik"
+    url: "https://www.bps.go.id/"
+    year: 2025
+  - type: data
+    title: "Indonesia GeoJSON & TopoJSON Maps (38 Provinces)"
+    authors:
+      - name: "Deny Herianto"
+    url: "https://github.com/denyherianto/indonesia-geojson-topojson-maps-with-38-provinces"
