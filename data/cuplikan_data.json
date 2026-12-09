@@ -1,0 +1,43 @@
+{
+  "dibuat": "2026-12-09T13:15:29+07:00",
+  "berkas": {
+    "apbd_provinsi.csv": {
+      "nama": "apbd_provinsi.csv",
+      "ukuran": 328195,
+      "baris": 3618,
+      "kolom": [
+        "kode_bps",
+        "provinsi",
+        "tahun",
+        "akun",
+        "induk",
+        "tingkat",
+        "anggaran",
+        "realisasi"
+      ],
+      "sidik": "ce1c13858b8f"
+    },
+    "penduduk_provinsi.csv": {
+      "nama": "penduduk_provinsi.csv",
+      "ukuran": 1324,
+      "baris": 38,
+      "kolom": [
+        "kode_bps",
+        "provinsi",
+        "luas_km2",
+        "penduduk_2025"
+      ],
+      "sidik": "100ea2297e25"
+    },
+    "provinsi.geojson": {
+      "nama": "provinsi.geojson",
+      "ukuran": 55529,
+      "baris": 38,
+      "kolom": [
+        "kode_bps",
+        "provinsi"
+      ],
+      "sidik": "57d79ec9721c"
+    }
+  }
+}
